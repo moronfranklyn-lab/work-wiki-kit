@@ -1,5 +1,9 @@
 # work-wiki-kit
 
+> 摘要：这套方法是什么、三层结构、三个动作、新库与已有库各怎么用
+> 状态：在用　｜　维护：人工
+
+
 一套让 AI 长期维护 Markdown 工作知识库的**规则与模板**。不绑定任何 AI 工具，不绑定 Obsidian，不需要装任何东西——文件就是文件，AI 能读写文本就能用。
 
 适合：会议多、决定多、资料散，希望「下次问 AI，它记得上次怎么定的」的人。
@@ -43,7 +47,7 @@ AGENTS.md（唯一规则来源）
 把下面这段发给 AI：
 
 ```
-读 https://github.com/<你的账号>/work-wiki-kit 里的 UPGRADE.md，
+读 https://github.com/moronfranklyn-lab/work-wiki-kit 里的 UPGRADE.md，
 按它升级我当前这个知识库。只打补丁，不覆盖我已有的内容。
 先报告现状，等我同意再动手。
 ```
