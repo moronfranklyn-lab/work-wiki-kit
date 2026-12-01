@@ -22,18 +22,30 @@ wiki收尾.py —— 一个交付回合结束时，一次把四笔账做完。
 import argparse, datetime, json, os, re, sys
 
 def find_root(start):
-    """向上找到含 变更记录.md 的目录作为库根；找不到就按脚本位置上溯两级。"""
+    """向上找到含索引或变更记录的目录作为库根；找不到就按脚本位置上溯两级。"""
+    markers = ('变更记录.md', 'CHANGELOG.md', os.path.join('00-首页', '索引.md'))
     cur = os.path.abspath(start)
     for _ in range(6):
         cur = os.path.dirname(cur)
-        if os.path.exists(os.path.join(cur, '变更记录.md')):
+        if any(os.path.exists(os.path.join(cur, m)) for m in markers):
             return cur
     return os.path.dirname(os.path.dirname(os.path.abspath(start)))
 
 
 ROOT = find_root(os.path.dirname(os.path.abspath(__file__)))
-CHANGELOG = os.path.join(ROOT, '变更记录.md')
-INDEX = os.path.join(ROOT, '00-首页/索引.md')
+
+
+def _pick(*names):
+    """同一种文件在不同库里叫法不同（变更记录.md / CHANGELOG.md），谁在就用谁。"""
+    for n in names:
+        p = os.path.join(ROOT, n)
+        if os.path.exists(p):
+            return p
+    return os.path.join(ROOT, names[0])
+
+
+CHANGELOG = _pick('变更记录.md', 'CHANGELOG.md')
+INDEX = _pick('00-首页/索引.md', '索引.md')
 
 TYPES = ['能力验证', '结构创建', '规则发布', '内容修改', '替代', '回滚',
          '失败', '内容增补', '内容新增', '内容修订']
@@ -180,7 +192,7 @@ def main():
         '记录时间': now,
         '依据与授权': a.basis,
         '修改范围': '；'.join(files) if files else a.what,
-        '证据定位': '；'.join(files) if files else '',
+        '证据定位': '；'.join(files) if files else f'{os.path.basename(CHANGELOG)} → [日期] 类型 | {a.title}',
     }
     blank = [k for k, v in ledger.items() if not str(v).strip()]
     if blank:
