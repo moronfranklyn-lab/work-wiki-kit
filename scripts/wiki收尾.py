@@ -74,6 +74,16 @@ def append_changelog(title, etype, result, what, files, basis, today):
     return True
 
 
+def page_summary(path, fallback):
+    """优先用目标页自己的页头摘要；没有就退回调用者给的一句话。"""
+    try:
+        head = open(os.path.join(ROOT, path), encoding='utf-8').read(800)
+    except Exception:
+        return fallback
+    m = re.search(r'>\s*摘要：(.*)', head)
+    return m.group(1).strip() if m else fallback
+
+
 def append_index(group, files, summary):
     """只把 .md 挂进索引；png/html 等只进变更记录的产物行，不建双链。"""
     md_only = [f for f in files if f.endswith('.md')]
@@ -91,11 +101,11 @@ def append_index(group, files, summary):
     for f in md_only:
         stem = f[:-3] if f.endswith('.md') else f
         link = f'[[{stem}|{os.path.basename(stem)}]]'
-        # 已存在（路径或文件名命中）就跳过
-        if stem in block:
+        # 已挂在任何分组（全文查，不只当前分组）就跳过，避免同一页出现两次
+        if f'[[{stem}|' in text or f'[[{stem}]]' in text:
             skipped.append(f)
             continue
-        added.append(f'- {link} — {summary}')
+        added.append(f'- {link} — {page_summary(f, summary)}')
 
     if not added:
         return [], skipped
